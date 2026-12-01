@@ -6,6 +6,9 @@
 ![](https://img.shields.io/badge/days%20completed-1-red)
 
 <!-- @BEGIN:ImplementationsTable:2026@ -->
+| | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+| ---| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| python3 | [✓](src/main/python/AoC2026_01.py) |  |  |  |  |  |  |  |  |  |  |  |
 <!-- @END:ImplementationsTable:2026@ -->
 
 ## 2025
