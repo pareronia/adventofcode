@@ -158,9 +158,11 @@ class Workflow(NamedTuple):
                     else:
                         new_ranges.append(res[0])
                 clog(
-                    lambda: f"eval [{self.name}: "
-                    f"{rule.operand1}{rule.operation}{rule.operand2}]"  # noqa:B023
-                    f" on {r} -> {ress}"  # noqa:B023
+                    lambda: (
+                        f"eval [{self.name}: "
+                        f"{rule.operand1}{rule.operation}{rule.operand2}]"  # noqa:B023
+                        f" on {r} -> {ress}"  # noqa:B023
+                    )
                 )
             ranges = new_ranges
         return ans

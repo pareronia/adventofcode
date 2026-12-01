@@ -97,8 +97,8 @@ class Solution(SolutionBase[Input, Output1, Output2]):
     def run_program(
         self, ins: list[Instruction], a: int, b: int, c: int
     ) -> list[str]:
-        output = []
-        program = Program(ins, output_consumer=lambda s: output.append(s))
+        output = list[str]()
+        program = Program(ins, output_consumer=output.append)
         program.registers["A"] = int(a)
         program.registers["B"] = int(b)
         program.registers["C"] = int(c)

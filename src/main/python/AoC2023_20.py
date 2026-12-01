@@ -201,8 +201,8 @@ class Solution(SolutionBase[Input, Output1, Output2]):
         to_rx = modules.get_module_with_output_rx()
         pushes = 0
         listener = Listener()
-        for _ in range(10_000):
-            pushes += 1
+        for i in range(10_000):
+            pushes = i
             modules.push_button(listener)
             if memo and all(len(v) > 1 for v in memo.values()):
                 return reduce(lcm, (v[1] - v[0] for v in memo.values()))

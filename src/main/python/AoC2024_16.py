@@ -118,7 +118,7 @@ class Solution(SolutionBase[Input, Output1, Output2]):
         return Dijkstra.distance(
             (maze.start.row, maze.start.col, DIR_TO_IDX[Direction.RIGHT]),
             lambda state: (state[0], state[1]) == (maze.end.row, maze.end.col),
-            lambda state: maze.adjacent(state),
+            maze.adjacent,
             lambda curr, nxt: 1 if curr[2] == nxt[2] else 1001,
         )
 
@@ -126,7 +126,7 @@ class Solution(SolutionBase[Input, Output1, Output2]):
         result = Dijkstra.all(
             (maze.start.row, maze.start.col, DIR_TO_IDX[Direction.RIGHT]),
             lambda state: (state[0], state[1]) == (maze.end.row, maze.end.col),
-            lambda state: maze.adjacent(state),
+            maze.adjacent,
             lambda curr, nxt: 1 if curr[2] == nxt[2] else 1001,
         )
         return len(

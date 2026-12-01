@@ -115,7 +115,7 @@ class Solution(SolutionBase[Input, Output1, Output2]):
 
     def _solve(self, almanac: Input, seed_ranges: list[Range]) -> int:
         location = almanac.get_location(seed_ranges)
-        return sorted(location)[0][0]
+        return min(location)[0]
 
     def part_1(self, almanac: Input) -> Output1:
         seed_ranges = [(seed, seed + 1) for seed in almanac.seeds]
