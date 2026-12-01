@@ -1,9 +1,17 @@
 [Advent of Code](https://adventofcode.com)
 
+## 2026
+
+![](https://img.shields.io/badge/stars%20⭐-2-yellow)
+![](https://img.shields.io/badge/days%20completed-1-red)
+
+<!-- @BEGIN:ImplementationsTable:2026@ -->
+<!-- @END:ImplementationsTable:2026@ -->
+
 ## 2025
 
-![](https://img.shields.io/badge/stars%20⭐-24-yellow)
-![](https://img.shields.io/badge/days%20completed-12-red)
+![](https://img.shields.io/badge/2025%20stars%20⭐-24-yellow)
+![](https://img.shields.io/badge/2025%20days%20completed-12-red)
 
 ![2025 Calendar](doc/aoc2025.jpg "2025 Calendar")
 
