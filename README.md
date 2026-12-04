@@ -2,13 +2,13 @@
 
 ## 2026
 
-![](https://img.shields.io/badge/stars%20⭐-6-yellow)
-![](https://img.shields.io/badge/days%20completed-3-red)
+![](https://img.shields.io/badge/stars%20⭐-8-yellow)
+![](https://img.shields.io/badge/days%20completed-4-red)
 
 <!-- @BEGIN:ImplementationsTable:2026@ -->
 | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 | ---| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| python3 | [✓](src/main/python/AoC2026_01.py) | [✓](src/main/python/AoC2026_02.py) | [✓](src/main/python/AoC2026_03.py) |  |  |  |  |  |  |  |  |  |
+| python3 | [✓](src/main/python/AoC2026_01.py) | [✓](src/main/python/AoC2026_02.py) | [✓](src/main/python/AoC2026_03.py) | [✓](src/main/python/AoC2026_04.py) |  |  |  |  |  |  |  |  |
 | java | [✓](src/main/java/AoC2026_01.java) |  |  |  |  |  |  |  |  |  |  |  |
 <!-- @END:ImplementationsTable:2026@ -->
 
