@@ -9,7 +9,7 @@
 | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 | ---| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | python3 | [✓](src/main/python/AoC2026_01.py) | [✓](src/main/python/AoC2026_02.py) | [✓](src/main/python/AoC2026_03.py) | [✓](src/main/python/AoC2026_04.py) | [✓](src/main/python/AoC2026_05.py) |  |  |  |  |  |  |  |
-| java | [✓](src/main/java/AoC2026_01.java) | [✓](src/main/java/AoC2026_02.java) | [✓](src/main/java/AoC2026_03.java) | [✓](src/main/java/AoC2026_04.java) |  |  |  |  |  |  |  |  |
+| java | [✓](src/main/java/AoC2026_01.java) | [✓](src/main/java/AoC2026_02.java) | [✓](src/main/java/AoC2026_03.java) | [✓](src/main/java/AoC2026_04.java) | [✓](src/main/java/AoC2026_05.java) |  |  |  |  |  |  |  |
 <!-- @END:ImplementationsTable:2026@ -->
 
 ## 2025
