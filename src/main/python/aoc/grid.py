@@ -2,11 +2,11 @@ from __future__ import annotations
 
 from abc import ABC
 from abc import abstractmethod
+from collections.abc import Callable
 from collections.abc import Iterator
 from dataclasses import dataclass
 from enum import Enum
 from enum import unique
-from typing import Callable
 from typing import Generic
 from typing import NamedTuple
 from typing import TypeVar
@@ -19,6 +19,11 @@ T = TypeVar("T")
 class Cell(NamedTuple):
     row: int
     col: int
+
+    def __eq__(self, other: object) -> bool:
+        if other is None or type(other) is not Cell:
+            return False
+        return self.row == other.row and self.col == other.col
 
     def at(self, direction: Direction) -> Cell:
         return Cell(self.row - direction.y, self.col + direction.x)
@@ -110,6 +115,43 @@ class GridIterator(Iterator[Cell]):
             return self.next
 
 
+class GridBuilder:
+    @classmethod
+    def build(cls, edges: dict[int, set[int]]) -> IntGrid:
+        corners = {node for node in edges if len(edges.get(node, {})) == 2}
+        current_node = next(iter(corners))
+        first_row = [current_node]
+        previous_node = current_node
+        current_node = next(iter(edges[current_node]))
+
+        while len(edges[current_node]) > 2:
+            first_row.append(current_node)
+            for neighbor in edges[current_node]:
+                if neighbor != previous_node and len(edges[neighbor]) < 4:
+                    previous_node = current_node
+                    current_node = neighbor
+                    break
+        first_row.append(current_node)
+
+        grid = [first_row]
+        visited = [False] * (max(edges.keys()) + 1)
+        num_rows = len(edges) // len(first_row)
+
+        for _ in range(num_rows - 1):
+            for node in first_row:
+                visited[node] = True
+            next_row = []
+            for node in first_row:
+                for neighbor in edges[node]:
+                    if not visited[neighbor]:
+                        next_row.append(neighbor)
+                        break
+            grid.append(next_row)
+            first_row = next_row
+
+        return IntGrid(grid)
+
+
 class Grid(ABC, Generic[T]):
     @abstractmethod
     def get_width(self) -> int:
@@ -154,6 +196,31 @@ class Grid(ABC, Generic[T]):
     @abstractmethod
     def get_row_as_string(self, row: int) -> str:
         pass
+
+    @abstractmethod
+    def rotate(self) -> Grid[T]:
+        pass
+
+    @abstractmethod
+    def flip_horizontally(self) -> Grid[T]:
+        pass
+
+    def is_square(self) -> bool:
+        return self.get_width() == self.get_height()
+
+    def get_permutations(self) -> Iterator[Grid[T]]:
+        if not self.is_square():
+            msg = "Grid should be square."
+            raise ValueError(msg)
+        i = 0
+        grid = self
+        while i < 8:
+            if i == 4:
+                grid = grid.flip_horizontally()
+            elif i > 0:
+                grid = grid.rotate()
+            i += 1
+            yield grid
 
     def size(self) -> int:
         return self.get_height() * self.get_width()
@@ -276,6 +343,21 @@ class IntGrid(Grid[int]):
     def get_row_as_string(self, row: int) -> str:
         return "".join(str(_) for _ in self.values[row])
 
+    def rotate(self) -> IntGrid:
+        values: list[list[int]] = [[] for _ in range(self.get_width())]
+        for col in range(self.get_width()):
+            new_row = [0] * self.get_height()
+            for row in range(self.get_max_row_index(), -1, -1):
+                new_row[self.get_max_row_index() - row] = self.values[row][col]
+            values[col] = new_row
+        return IntGrid(values)
+
+    def flip_horizontally(self) -> IntGrid:
+        values: list[list[int]] = [[] for _ in range(self.get_width())]
+        for row in range(self.get_max_row_index(), -1, -1):
+            values[self.get_max_row_index() - row] = self.values[row]
+        return IntGrid(values)
+
 
 @dataclass(frozen=True)
 class CharGrid(Grid[str]):
@@ -328,3 +410,9 @@ class CharGrid(Grid[str]):
         new_col = old_col[-amount:] + old_col[:-amount]
         for r, ch in enumerate(new_col):
             self.set_value(Cell(r, col_idx), ch)
+
+    def rotate(self) -> CharGrid:
+        raise NotImplementedError
+
+    def flip_horizontally(self) -> CharGrid:
+        raise NotImplementedError
