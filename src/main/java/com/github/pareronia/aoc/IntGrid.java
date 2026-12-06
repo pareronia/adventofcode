@@ -3,6 +3,7 @@ import static com.github.pareronia.aoc.Utils.toAString;
 import static java.util.stream.Collectors.toList;
 
 import java.util.Arrays;
+import java.util.Iterator;
 import java.util.List;
 
 public final class IntGrid implements Grid<Integer> {
@@ -80,4 +81,51 @@ public final class IntGrid implements Grid<Integer> {
             }).mapToObj(n -> Character.forDigit(n, 10))
             .collect(toAString());
     }
+	
+	public IntGrid rotate() {
+		final int[][] cells = new int[getWidth()][];
+		for (final int col : colIndices()) {
+			final int[] newRow = new int[getHeight()];
+			for (final int row : rowIndicesReversed()) {
+				newRow[getMaxRowIndex() - row] = this.values[row][col];
+			}
+			cells[col] = newRow;
+		}
+		return new IntGrid(cells);
+	}
+	
+	public IntGrid flipHorizontally() {
+		final int[][] cells = new int[getWidth()][];
+		for (final int row : rowIndicesReversed()) {
+			cells[getMaxRowIndex() - row] = this.values[row];
+		}
+		return new IntGrid(cells);
+	}
+	
+	/**
+	 * <a href="https://solitaryroad.com/c308.html">The Dihedral Group of the Square</a>
+	 */
+	public Iterator<IntGrid> getPermutations() {
+		validateIsSquare();
+		return new Iterator<>() {
+			int i = 0;
+			IntGrid grid = IntGrid.this;
+			
+			@Override
+			public boolean hasNext() {
+				return i < 8;
+			}
+
+			@Override
+			public IntGrid next() {
+				if (i == 4) {
+					grid = grid.flipHorizontally();
+				} else if (i > 0)  {
+					grid = grid.rotate();
+				}
+				i++;
+				return grid;
+			}
+		};
+	}
 }
