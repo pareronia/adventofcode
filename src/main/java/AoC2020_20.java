@@ -3,6 +3,16 @@ import static com.github.pareronia.aoc.StringOps.toBlocks;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toSet;
 
+import com.github.pareronia.aoc.CharGrid;
+import com.github.pareronia.aoc.Grid;
+import com.github.pareronia.aoc.Grid.Cell;
+import com.github.pareronia.aoc.Utils;
+import com.github.pareronia.aoc.solution.Logger;
+import com.github.pareronia.aoc.solution.LoggerEnabled;
+import com.github.pareronia.aoc.solution.Sample;
+import com.github.pareronia.aoc.solution.Samples;
+import com.github.pareronia.aoc.solution.SolutionBase;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -15,15 +25,6 @@ import java.util.Set;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import com.github.pareronia.aoc.CharGrid;
-import com.github.pareronia.aoc.Grid.Cell;
-import com.github.pareronia.aoc.Utils;
-import com.github.pareronia.aoc.solution.Logger;
-import com.github.pareronia.aoc.solution.LoggerEnabled;
-import com.github.pareronia.aoc.solution.Sample;
-import com.github.pareronia.aoc.solution.Samples;
-import com.github.pareronia.aoc.solution.SolutionBase;
 
 public class AoC2020_20 extends SolutionBase<Set<AoC2020_20.Tile>, Long, Long> {
 	
@@ -86,9 +87,9 @@ public class AoC2020_20 extends SolutionBase<Set<AoC2020_20.Tile>, Long, Long> {
     private List<Cell> findNessies(CharGrid image) {
         log("Looking for Nessies...");
 		List<Cell> nessies = null;
-		final Iterator<CharGrid> permutations = image.getPermutations();
+		final Iterator<Grid<Character>> permutations = image.getPermutations();
 		while (permutations.hasNext()) {
-			image = permutations.next();
+			image = (CharGrid) permutations.next();
 			nessies = NessieFinder.findNessies(image);
 			if (nessies.size() > 1) {
 				for (final Cell nessie : nessies) {
@@ -284,7 +285,7 @@ public class AoC2020_20 extends SolutionBase<Set<AoC2020_20.Tile>, Long, Long> {
 
 		public Iterator<Tile> getAllPermutations() {
 			return new Iterator<>() {
-				final Iterator<CharGrid> inner = Tile.this.grid().getPermutations();
+				final Iterator<Grid<Character>> inner = Tile.this.grid().getPermutations();
 				
 				@Override
 				public boolean hasNext() {
@@ -293,7 +294,7 @@ public class AoC2020_20 extends SolutionBase<Set<AoC2020_20.Tile>, Long, Long> {
 
 				@Override
 				public Tile next() {
-					return new Tile(Tile.this.id(), inner.next());
+					return new Tile(Tile.this.id(), (CharGrid) inner.next());
 				}
 			};
 		}

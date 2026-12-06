@@ -6,14 +6,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.Assert.fail;
 
+import org.junit.jupiter.api.Test;
+
+import com.github.pareronia.aoc.Grid.Cell;
+
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
-
-import org.junit.jupiter.api.Test;
-
-import com.github.pareronia.aoc.Grid.Cell;
 
 public class GridTestCase {
 
@@ -169,7 +169,7 @@ public class GridTestCase {
 													      "123");
 	}
 	
-	private List<String> asStringList(final CharGrid grid) {
+	private List<String> asStringList(final Grid<Character> grid) {
 	    return grid.getRowsAsStringList();
 	}
 	
@@ -189,7 +189,7 @@ public class GridTestCase {
 													"456",
 													"789"));
 		
-		final Iterator<CharGrid> result = grid.getPermutations();
+		final Iterator<Grid<Character>> result = grid.getPermutations();
 		
 		// Permutation 0 : original
 		assertThat(result.hasNext()).isTrue();

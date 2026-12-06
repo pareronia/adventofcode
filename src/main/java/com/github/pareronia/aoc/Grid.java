@@ -6,6 +6,9 @@ import static com.github.pareronia.aoc.IntegerSequence.Range.rangeClosed;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toList;
 
+import com.github.pareronia.aoc.IntegerSequence.Range;
+import com.github.pareronia.aoc.geometry.Direction;
+
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -13,9 +16,6 @@ import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import java.util.stream.Stream.Builder;
-
-import com.github.pareronia.aoc.IntegerSequence.Range;
-import com.github.pareronia.aoc.geometry.Direction;
 
 public interface Grid<T> {
     
@@ -33,6 +33,15 @@ public interface Grid<T> {
     
     String getColumnAsString(final int col);
     
+	/**
+	 * <a href="https://solitaryroad.com/c308.html">The Dihedral Group of the Square</a>
+	 */
+	Iterator<Grid<T>> getPermutations();
+
+	Grid<T> rotate();
+
+	Grid<T> flipHorizontally();
+
     default int size() {
         return this.getHeight() * this.getWidth();
     }
@@ -181,7 +190,7 @@ public interface Grid<T> {
     default Stream<Cell> getAllNeighbours(final Cell cell) {
         return cell.allNeighbours().filter(this::isInBounds);
     }
-    
+
     default Stream<String> getRowsAsStrings() {
         return Utils.stream(new Iterator<>() {
             int i = 0;

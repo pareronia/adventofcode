@@ -302,8 +302,9 @@ public class CharGrid implements Grid<Character>, Cloneable {
 		}
 		return new CharGrid(cells);
 	}
-	
-	public CharGrid rotate() {
+
+	@Override
+    public CharGrid rotate() {
 		final char[][] cells = new char[getWidth()][];
 		for (final int col : colIndices()) {
 			final char[] newRow = new char[getHeight()];
@@ -315,7 +316,8 @@ public class CharGrid implements Grid<Character>, Cloneable {
 		return new CharGrid(cells);
 	}
 	
-	public CharGrid flipHorizontally() {
+	@Override
+    public CharGrid flipHorizontally() {
 		final char[][] cells = new char[getWidth()][];
 		for (final int row : rowIndicesReversed()) {
 			cells[getMaxRowIndex() - row] = this.cells[row];
@@ -323,10 +325,8 @@ public class CharGrid implements Grid<Character>, Cloneable {
 		return new CharGrid(cells);
 	}
 	
-	/**
-	 * <a href="https://solitaryroad.com/c308.html">The Dihedral Group of the Square</a>
-	 */
-	public Iterator<CharGrid> getPermutations() {
+	@Override
+    public Iterator<Grid<Character>> getPermutations() {
 		validateIsSquare();
 		return new Iterator<>() {
 			int i = 0;

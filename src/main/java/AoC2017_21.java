@@ -1,12 +1,12 @@
 import static java.util.stream.Collectors.toList;
 
-import java.util.Arrays;
-import java.util.List;
-
 import com.github.pareronia.aoc.CharGrid;
 import com.github.pareronia.aoc.Utils;
 import com.github.pareronia.aocd.Aocd;
 import com.github.pareronia.aocd.Puzzle;
+
+import java.util.Arrays;
+import java.util.List;
 
 public final class AoC2017_21 extends AoCBase {
     
@@ -84,7 +84,7 @@ public final class AoC2017_21 extends AoCBase {
     record Rule(List<CharGrid> from, CharGrid to) {
         
         public Rule(final CharGrid from, final CharGrid to) {
-            this(Utils.stream(from.getPermutations()).collect(toList()), to);
+            this(Utils.stream(from.getPermutations()).map(grid -> (CharGrid) grid).toList(), to);
         }
     }
 }

@@ -82,7 +82,8 @@ public final class IntGrid implements Grid<Integer> {
             .collect(toAString());
     }
 	
-	public IntGrid rotate() {
+	@Override
+    public IntGrid rotate() {
 		final int[][] cells = new int[getWidth()][];
 		for (final int col : colIndices()) {
 			final int[] newRow = new int[getHeight()];
@@ -94,7 +95,8 @@ public final class IntGrid implements Grid<Integer> {
 		return new IntGrid(cells);
 	}
 	
-	public IntGrid flipHorizontally() {
+	@Override
+    public IntGrid flipHorizontally() {
 		final int[][] cells = new int[getWidth()][];
 		for (final int row : rowIndicesReversed()) {
 			cells[getMaxRowIndex() - row] = this.values[row];
@@ -102,10 +104,8 @@ public final class IntGrid implements Grid<Integer> {
 		return new IntGrid(cells);
 	}
 	
-	/**
-	 * <a href="https://solitaryroad.com/c308.html">The Dihedral Group of the Square</a>
-	 */
-	public Iterator<IntGrid> getPermutations() {
+	@Override
+    public Iterator<Grid<Integer>> getPermutations() {
 		validateIsSquare();
 		return new Iterator<>() {
 			int i = 0;
