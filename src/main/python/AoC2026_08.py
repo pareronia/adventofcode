@@ -4,18 +4,14 @@
 #
 
 import sys
+from dataclasses import dataclass
 from math import ceil
 from math import sqrt
+from typing import Self
 
 from aoc.common import InputData
 from aoc.common import SolutionBase
 from aoc.common import aoc_samples
-from aoc.common import log
-
-Input = tuple[str, int, int]
-Output1 = str
-Output2 = str
-
 
 TEST = """\
 Seed: abcde
@@ -24,47 +20,52 @@ Password length: 8
 """
 
 
+@dataclass(frozen=True)
+class PasswordGeneratorInput:
+    seed: str
+    start: int
+    length: int
+
+    @classmethod
+    def from_input(cls, input_data: InputData) -> Self:
+        seed, start, length = (line.split(": ")[1] for line in input_data)
+        return cls(seed, int(start), int(length))
+
+
+Input = PasswordGeneratorInput
+Output1 = str
+Output2 = str
+
+
 class Solution(SolutionBase[Input, Output1, Output2]):
     def parse_input(self, input_data: InputData) -> Input:
-        lines = list(input_data)
-        return (
-            lines[0].split(": ")[1],
-            int(lines[1].split(": ")[1]),
-            int(lines[2].split(": ")[1]),
-        )
+        return PasswordGeneratorInput.from_input(input_data)
 
-    def part_1(self, inputs: Input) -> Output1:
-        seed, start, length = inputs
-        start -= 1
-        s = seed
-        n = 0
-        while True:
-            if len(s) >= start + length:
-                break
-            s = s + s[n : 2 * n + 1][::-1]
-            n += 1
-        return s[start : start + length]
-
-    def part_2(self, inputs: Input) -> Output2:
-        seed, start, length = inputs
-        start += 100000000000000
-
+    def solve(self, inputs: Input) -> str:
         def find(i: int) -> str:
-            if i < len(seed):
-                return seed[i]
+            if i < len(inputs.seed):
+                return inputs.seed[i]
             ii = i + 1
-            ii -= len(seed)
+            ii -= len(inputs.seed)
             step = ceil((sqrt(8 * ii + 1) - 1) / 2)
             t = step * (step + 1) // 2
             nxt = step + t - ii
             return find(nxt - 1)
 
-        ans = ""
-        for i in range(start, start + length):
-            tmp = find(i - 1)
-            ans += tmp
-            log(tmp)
-        return ans
+        return "".join(
+            find(i - 1)
+            for i in range(inputs.start, inputs.start + inputs.length)
+        )
+
+    def part_1(self, inputs: Input) -> Output1:
+        return self.solve(inputs)
+
+    def part_2(self, inputs: Input) -> Output2:
+        return self.solve(
+            PasswordGeneratorInput(
+                inputs.seed, inputs.start + 100_000_000_000_000, inputs.length
+            )
+        )
 
     @aoc_samples(
         (
