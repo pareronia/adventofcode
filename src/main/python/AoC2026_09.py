@@ -4,6 +4,7 @@
 #
 
 import sys
+from collections.abc import Iterator
 from enum import Enum
 from enum import auto
 from enum import unique
@@ -13,14 +14,13 @@ from operator import or_
 from aoc.common import InputData
 from aoc.common import SolutionBase
 from aoc.common import aoc_samples
-from aoc.geometry import Direction
-from aoc.geometry import Turn
-from aoc.grid import Cell
-from aoc.grid import CharGrid
 
 Input = list[str]
 Output1 = int
 Output2 = int
+Direction = tuple[int, int]
+Cell = tuple[int, int]
+Grid = list[list[str]]
 
 
 TEST1 = """\
@@ -55,11 +55,16 @@ OK_RIGHT = (HORIZONTAL, TOP_RIGHT, BOTTOM_RIGHT)
 OK_LEFT = (HORIZONTAL, TOP_LEFT, BOTTOM_LEFT)
 OK_DOWN = (VERTICAL, BOTTOM_RIGHT, BOTTOM_LEFT)
 OK_UP = (VERTICAL, TOP_RIGHT, TOP_LEFT)
+UP = 0
+RIGHT = 1
+DOWN = 2
+LEFT = 3
+DIRECTIONS = [(-1, 0), (0, 1), (1, 0), (0, -1)]
 OK = {
-    Direction.RIGHT: OK_RIGHT,
-    Direction.LEFT: OK_LEFT,
-    Direction.UP: OK_UP,
-    Direction.DOWN: OK_DOWN,
+    DIRECTIONS[RIGHT]: OK_RIGHT,
+    DIRECTIONS[LEFT]: OK_LEFT,
+    DIRECTIONS[UP]: OK_UP,
+    DIRECTIONS[DOWN]: OK_DOWN,
 }
 COST = {
     VERTICAL: 2,
@@ -71,40 +76,40 @@ COST = {
 }
 MAP = {
     VERTICAL: [
-        Direction.UP,
-        Direction.DOWN,
-        Direction.LEFT,
-        Direction.RIGHT,
+        DIRECTIONS[UP],
+        DIRECTIONS[DOWN],
+        DIRECTIONS[LEFT],
+        DIRECTIONS[RIGHT],
     ],
     HORIZONTAL: [
-        Direction.LEFT,
-        Direction.RIGHT,
-        Direction.UP,
-        Direction.DOWN,
+        DIRECTIONS[LEFT],
+        DIRECTIONS[RIGHT],
+        DIRECTIONS[UP],
+        DIRECTIONS[DOWN],
     ],
     TOP_LEFT: [
-        Direction.RIGHT,
-        Direction.DOWN,
-        Direction.UP,
-        Direction.LEFT,
+        DIRECTIONS[RIGHT],
+        DIRECTIONS[DOWN],
+        DIRECTIONS[UP],
+        DIRECTIONS[LEFT],
     ],
     TOP_RIGHT: [
-        Direction.LEFT,
-        Direction.DOWN,
-        Direction.UP,
-        Direction.RIGHT,
+        DIRECTIONS[LEFT],
+        DIRECTIONS[DOWN],
+        DIRECTIONS[UP],
+        DIRECTIONS[RIGHT],
     ],
     BOTTOM_LEFT: [
-        Direction.RIGHT,
-        Direction.UP,
-        Direction.DOWN,
-        Direction.LEFT,
+        DIRECTIONS[RIGHT],
+        DIRECTIONS[UP],
+        DIRECTIONS[DOWN],
+        DIRECTIONS[LEFT],
     ],
     BOTTOM_RIGHT: [
-        Direction.LEFT,
-        Direction.UP,
-        Direction.DOWN,
-        Direction.RIGHT,
+        DIRECTIONS[LEFT],
+        DIRECTIONS[UP],
+        DIRECTIONS[DOWN],
+        DIRECTIONS[RIGHT],
     ],
 }
 
@@ -149,24 +154,33 @@ class Solution(SolutionBase[Input, Output1, Output2]):
         return self.solve(inputs, FixType.PART_2)
 
     def solve(self, inputs: Input, fix_type: FixType) -> int:
-        grid = CharGrid.from_strings(inputs)
-        traces = sum(1 for _ in grid.get_all_equal_to(DAMAGED))
+        grid = [list(line) for line in inputs]
+        traces = sum(grid[r][c] == DAMAGED for r, c in self.cells(grid))
         while True:
             if self.fix(grid, fix_type, traces) == 0:
                 break
         return sum(
-            COST[grid.get_value(cell)] * (1 + cell.row + 1_000 * cell.col)
-            for cell in grid.get_cells()
-            if grid.get_value(cell) in COST
+            COST[grid[r][c]] * (1 + r + 1_000 * c)
+            for r, c in self.cells(grid)
+            if grid[r][c] in COST
         )
 
     def get_possible(
-        self, grid: CharGrid, cell: Cell, direction: Direction
+        self, grid: Grid, cell: Cell, direction: Direction
     ) -> Possible:
-        nxt = next(grid.get_cells_dir(cell, direction), None)
+        def it() -> Iterator[Cell]:
+            r, c = cell
+            while True:
+                r, c = r + direction[0], c + direction[1]
+                if 0 <= r < len(grid) and 0 <= c < len(grid[r]):
+                    yield (r, c)
+                else:
+                    break
+
+        nxt = next(it(), None)
         if nxt is None:
             return Possible.NO
-        value = grid.get_value(nxt)
+        value = grid[nxt[0]][nxt[1]]
         return (
             Possible.NA
             if value == DAMAGED
@@ -175,20 +189,22 @@ class Solution(SolutionBase[Input, Output1, Output2]):
             else Possible.NO
         )
 
-    def fix(self, grid: CharGrid, fix_type: FixType, sz: int) -> int:
+    def fix(self, grid: Grid, fix_type: FixType, sz: int) -> int:
         cnt = 0
         p = Possibles()
-        for cell in grid.get_all_equal_to(DAMAGED):
-            for direction in Direction.capitals():
-                p.put(direction, self.get_possible(grid, cell, direction))
+        for r, c in self.cells(grid):
+            if grid[r][c] != DAMAGED:
+                continue
+            for direction in DIRECTIONS:
+                p.put(direction, self.get_possible(grid, (r, c), direction))
             if fix_type == FixType.PART_2:
-                for direction in Direction.capitals():
+                for direction in DIRECTIONS:
                     if reduce(
                         or_,
                         (
                             p.possible(d)
-                            and self.find_loop(grid, cell, d, direction, sz)
-                            for d in Direction.capitals()
+                            and self.find_loop(grid, (r, c), d, direction, sz)
+                            for d in DIRECTIONS
                             if d != direction
                         ),
                     ):
@@ -197,33 +213,39 @@ class Solution(SolutionBase[Input, Output1, Output2]):
                 if (p.possible(MAP[k][0]) and p.possible(MAP[k][1])) or (
                     p.not_possible(MAP[k][2]) and p.not_possible(MAP[k][3])
                 ):
-                    grid.set_value(cell, k)
-            if grid.get_value(cell) != DAMAGED:
+                    grid[r][c] = k
+            if grid[r][c] != DAMAGED:
                 cnt += 1
         return cnt
 
     def find_loop(
         self,
-        grid: CharGrid,
+        grid: Grid,
         cell: Cell,
         start: Direction,
         end: Direction,
         expected_sz: int,
     ) -> bool:
-        curr = cell.at(start)
+        r, c = cell[0] + start[0], cell[1] + start[1]
+        the_end = cell[0] + end[0], cell[1] + end[1]
         direction = start
         sz = 2
         while True:
-            value = grid.get_value(curr)
-            if curr == cell.at(end) or value == DAMAGED:
+            value = grid[r][c]
+            if (r, c) == the_end or value == DAMAGED:
                 break
             sz += 1
-            for d in Direction.capitals():
+            for i, d in enumerate(DIRECTIONS):
                 if value in OK[d] and d != direction:
-                    direction = d.turn(Turn.AROUND)
-                    curr = curr.at(direction)
+                    direction = DIRECTIONS[(i + 2) % 4]
+                    r, c = r + direction[0], c + direction[1]
                     break
-        return curr == cell.at(end) and sz < expected_sz
+        return (r, c) == the_end and sz < expected_sz
+
+    def cells(self, grid: Grid) -> Iterator[Cell]:
+        for r in range(len(grid)):
+            for c in range(len(grid[r])):
+                yield (r, c)
 
     @aoc_samples(
         (
