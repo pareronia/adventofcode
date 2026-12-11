@@ -4,11 +4,11 @@
 #
 
 import sys
-from collections import deque
 
 from aoc.common import InputData
 from aoc.common import SolutionBase
 from aoc.common import aoc_samples
+from aoc.range import RangeInclusive
 
 Input = list[str]
 Output1 = int
@@ -58,49 +58,55 @@ class Solution(SolutionBase[Input, Output1, Output2]):
                 ans = arg + ans if "+" in line else arg - ans
         return ans
 
-    def part_2(self, inputs: Input) -> Output2:  # noqa:C901
-        def run_line(idx: int, num: int) -> set[int]:
-            res = set[int]()
-            line = inputs[::-1][idx]
-            line = line[len("acc = ") :]
-            if line.startswith("acc"):
-                arg = int(line.split()[2])
-                num_1 = num - arg if " + " in line else num + arg
+    def run_line(
+        self, inputs: Input, idx: int, rng: RangeInclusive
+    ) -> set[RangeInclusive]:
+        skip = RangeInclusive.between(rng.minimum, rng.maximum)
+        res = set[RangeInclusive]()
+        line = inputs[::-1][idx]
+        line = line[len("acc = ") :]
+        if line.startswith("acc"):
+            arg = int(line.split()[2])
+            if " + " in line:
+                rng = RangeInclusive.between(
+                    rng.minimum - arg, rng.maximum - arg
+                )
             else:
-                arg = int(line.split()[0])
-                num_1 = arg + num if "+" in line else arg - num
-            if " < " in line:
-                arg = int(line.split()[-1])
-                if num_1 < arg:
-                    res.add(num_1)
-                if num >= arg:
-                    res.add(num)
-            elif " > " in line:
-                arg = int(line.split()[-1])
-                if num_1 > arg:
-                    res.add(num_1)
-                if num <= arg:
-                    res.add(num)
-            else:
-                res.add(num_1)
-            return res
+                rng = RangeInclusive.between(
+                    rng.minimum + arg, rng.maximum + arg
+                )
+        else:
+            assert " - " in line
+            arg = int(line.split()[0])
+            rng = RangeInclusive.between(arg - rng.maximum, arg - rng.minimum)
+        if " > " in line:
+            arg = int(line.split()[-1])
+            new_min = max(rng.minimum, arg + 1)
+            if rng.maximum > arg:
+                res.add(RangeInclusive.between(new_min, rng.maximum))
+            new_max = min(skip.maximum, arg)
+            if skip.minimum <= arg:
+                res.add(RangeInclusive.between(skip.minimum, new_max))
+        elif " < " in line:
+            arg = int(line.split()[-1])
+            new_max = min(rng.maximum, arg - 1)
+            if rng.minimum < arg:
+                res.add(RangeInclusive.between(rng.minimum, new_max))
+            new_min = max(skip.minimum, arg)
+            if skip.maximum >= arg:
+                res.add(RangeInclusive.between(new_min, skip.maximum))
+        else:
+            res.add(rng)
+        return res
 
-        ans = set[int]()
-        sz = len(inputs)
-        q = deque[tuple[int, int]]([(0, 2026)])
-        seen = {(0, 2026)}
-        while len(q) != 0:
-            idx, num = q.popleft()
-            if idx == sz:
-                ans.add(num)
-                continue
-            seen.add((idx, num))
-            res = run_line(idx, num)
-            for nxt in res:
-                if (idx + 1, nxt) not in seen:
-                    q.append((idx + 1, nxt))
-
-        return len(ans)
+    def part_2(self, inputs: Input) -> Output2:
+        rngs = [RangeInclusive.between(2026, 2026)]
+        for i in range(len(inputs)):
+            new_rngs = set[RangeInclusive]()
+            for rng in rngs:
+                new_rngs |= self.run_line(inputs, i, rng)
+            rngs = list(RangeInclusive.merge(new_rngs, join=True))
+        return sum(rng.len for rng in rngs)
 
     @aoc_samples(
         (

@@ -33,7 +33,7 @@ class RangeInclusive(NamedTuple):
         return cls(minimum, maximum)
 
     @classmethod
-    def merge(cls, ranges: Iterable[Self]) -> list[Self]:
+    def merge(cls, ranges: Iterable[Self], join: bool = False) -> list[Self]:
         merged = list[Self]()
         for rng in sorted(ranges):
             if len(merged) == 0:
@@ -44,6 +44,8 @@ class RangeInclusive(NamedTuple):
                 merged[-1] = cls.between(
                     last.minimum, max(last.maximum, rng.maximum)
                 )
+            elif join and last.maximum + 1 == rng.minimum:
+                merged[-1] = cls.between(last.minimum, rng.maximum)
             else:
                 merged.append(rng)
         return merged
