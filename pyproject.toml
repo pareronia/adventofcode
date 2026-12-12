@@ -5,7 +5,7 @@ description = "Advent of Code"
 readme = "README.md"
 requires-python = "==3.13.*"
 dependencies = [
-    "advent-of-code-data==2.1.1",
+    "advent-of-code-data==2.2.1",
     "advent-of-code-ocr>=1.1.0",
     "cachier>=4.1.0",
     "junitparser==3.2",
