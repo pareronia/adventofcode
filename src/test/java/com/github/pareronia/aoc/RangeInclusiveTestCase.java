@@ -3,10 +3,10 @@ package com.github.pareronia.aoc;
 import static com.github.pareronia.aoc.RangeInclusive.between;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.Test;
+
 import java.util.List;
 import java.util.Set;
-
-import org.junit.jupiter.api.Test;
 
 class RangeInclusiveTestCase {
     
@@ -61,6 +61,18 @@ class RangeInclusiveTestCase {
        final List<RangeInclusive<Integer>> result = RangeInclusive.mergeRanges(ranges);
        
        assertThat(result).containsExactly(RangeInclusive.between(1, 6), RangeInclusive.between(8, 11));
+   }
+
+   @Test
+   public void testMergeAdjoining() {
+       final Set<RangeInclusive<Integer>> ranges = Set.of(
+               RangeInclusive.between(1, 5),
+               RangeInclusive.between(6, 11)
+               );
+       
+       final List<RangeInclusive<Integer>> result = RangeInclusive.mergeRanges(ranges);
+       
+       assertThat(result).containsExactly(RangeInclusive.between(1, 5), RangeInclusive.between(6, 11));
    }
 
    @Test

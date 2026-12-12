@@ -8,7 +8,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
-public final class RangeInclusive<T> {
+public class RangeInclusive<T> {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private enum ComparableComparator implements Comparator {
@@ -26,7 +26,7 @@ public final class RangeInclusive<T> {
     private String asString;
 
     @SuppressWarnings({"unchecked", "PMD.AvoidLiteralsInIfCondition"})
-    private RangeInclusive(final T element1, final T element2) {
+    protected RangeInclusive(final T element1, final T element2) {
         AssertUtils.assertTrue(
                 element1 != null && element2 != null,
                 () ->
@@ -49,7 +49,7 @@ public final class RangeInclusive<T> {
 
     @SuppressWarnings({"PMD.UseExplicitTypes", "PMD.LawOfDemeter"})
     public static <T> List<RangeInclusive<T>> mergeRanges(
-            final Collection<RangeInclusive<T>> ranges) {
+            final Collection<? extends RangeInclusive<T>> ranges) {
         final var comparator = ComparableComparator.INSTANCE;
         final var merged = new ArrayDeque<RangeInclusive<T>>();
         final var sorted = new ArrayList<>(ranges);
